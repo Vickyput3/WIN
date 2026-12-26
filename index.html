@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#103c34" />
+  <title>UNO ♡ — Two-Player Room</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ============ LOBBY ============ -->
+  <section id="lobby" class="lobby">
+    <div class="ambient ambient-1"></div>
+    <div class="ambient ambient-2"></div>
+    <div class="lobby-card">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">UNO<span>♡</span></div>
+        <h1>Play UNO together</h1>
+        <p class="brand-sub">Two players · one room code · any device</p>
+      </div>
+
+      <!-- Home panel -->
+      <div id="lobbyHome" class="lobby-panel">
+        <label class="field">
+          <span>Your name</span>
+          <input id="nameInput" type="text" maxlength="16" placeholder="e.g. Lado" autocomplete="nickname" />
+        </label>
+
+        <button id="createBtn" class="btn btn-primary btn-block" type="button">Create a room <span aria-hidden="true">→</span></button>
+
+        <div class="divider"><span>or join your partner's room</span></div>
+
+        <div class="join-row">
+          <input id="codeInput" type="text" maxlength="6" placeholder="CODE" autocomplete="off" spellcheck="false" inputmode="text" aria-label="Room code" />
+          <button id="joinBtn" class="btn btn-secondary" type="button">Join</button>
+        </div>
+        <p class="helper" id="lobbyError" role="alert"></p>
+
+        <p class="lobby-note">
+          Create a room, share the 6-letter code (or the invite link), and play in real time — the two devices connect directly, so there's nothing to install or run.
+        </p>
+      </div>
+
+      <!-- Waiting / room panel -->
+      <div id="roomWait" class="lobby-panel hidden">
+        <p class="eyebrow">your room is ready</p>
+        <div class="code-display" id="roomCodeDisplay" title="Click to copy code">------</div>
+        <p class="code-caption">Share this code or the invite link</p>
+
+        <div class="wait-buttons">
+          <button id="copyLinkBtn" class="btn btn-primary" type="button">Copy invite link</button>
+          <button id="copyCodeBtn" class="btn btn-ghost" type="button">Copy code</button>
+        </div>
+
+        <div class="seat-list" id="seatList"></div>
+
+        <div id="startWrap" class="start-wrap hidden">
+          <button id="startBtn" class="btn btn-primary btn-large" type="button">Start game ♡</button>
+        </div>
+
+        <p class="wait-status" id="waitStatus">Waiting for player 2 to join…</p>
+        <button id="leaveRoomBtn" class="link-btn" type="button">Leave room</button>
+        <p class="helper" id="waitError" role="alert"></p>
+      </div>
+    </div>
+    <p class="lobby-footer">made for two ♡</p>
+  </section>
+
+  <!-- ============ GAME ============ -->
+  <section id="game" class="game hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <span class="mini-logo">UNO<span>♡</span></span>
+        <button id="gameCodeChip" class="code-chip" type="button" title="Copy invite link">------</button>
+        <span id="connDot" class="conn-dot" title="Connected"></span>
+      </div>
+      <div class="topbar-right">
+        <div id="scoreboard" class="scoreboard"></div>
+        <button id="soundBtn" class="icon-btn" type="button" title="Toggle sound" aria-label="Toggle sound">🔊</button>
+        <button id="chatBtn" class="icon-btn" type="button" title="Chat" aria-label="Toggle chat">💬</button>
+        <button id="exitBtn" class="icon-btn" type="button" title="Leave room" aria-label="Leave room">✕</button>
+      </div>
+    </header>
+
+    <div class="play-area">
+      <div class="felt">
+        <!-- Opponent -->
+        <div class="seat opponent-seat" id="opponentArea"></div>
+
+        <!-- Center -->
+        <div class="table-center">
+          <div class="pile-row">
+            <button id="drawPile" class="pile draw-pile" type="button" aria-label="Draw a card">
+              <div class="card-back"><span>UNO</span></div>
+              <div class="pile-count" id="deckCount">108</div>
+            </button>
+            <div class="discard-slot">
+              <div id="discardPile" class="discard-pile"></div>
+              <div id="colorBadge" class="color-badge"></div>
+            </div>
+          </div>
+          <div id="turnBanner" class="turn-banner"></div>
+          <div id="pendingBadge" class="pending-badge hidden"></div>
+          <div id="actionBar" class="action-bar"></div>
+          <div id="eventLog" class="event-log"></div>
+        </div>
+
+        <!-- Self -->
+        <div class="seat self-seat" id="selfArea"></div>
+      </div>
+
+      <!-- Chat drawer -->
+      <aside id="chatPanel" class="chat-panel hidden" aria-label="Chat">
+        <div class="chat-head"><strong>Chat</strong><button id="chatCloseBtn" class="icon-btn small" type="button" aria-label="Close chat">✕</button></div>
+        <div id="chatMessages" class="chat-messages"></div>
+        <div id="emoteRow" class="emote-row"></div>
+        <form id="chatForm" class="chat-form">
+          <input id="chatInput" type="text" maxlength="160" placeholder="Say something…" autocomplete="off" />
+          <button class="btn btn-secondary small" type="submit">Send</button>
+        </form>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ============ OVERLAYS ============ -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <div id="colorPicker" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="colorPickerTitle">
+    <div class="modal-card">
+      <h2 id="colorPickerTitle">Choose a color</h2>
+      <p class="modal-sub">Pick the color your Wild card becomes</p>
+      <div class="color-options">
+        <button class="color-opt red" data-color="red" type="button" aria-label="Red">Red</button>
+        <button class="color-opt yellow" data-color="yellow" type="button" aria-label="Yellow">Yellow</button>
+        <button class="color-opt green" data-color="green" type="button" aria-label="Green">Green</button>
+        <button class="color-opt blue" data-color="blue" type="button" aria-label="Blue">Blue</button>
+      </div>
+      <button class="link-btn" id="cancelColorBtn" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <div id="winModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <div class="modal-card win-card">
+      <div class="trophy" aria-hidden="true">🏆</div>
+      <h2 id="winTitle">You win!</h2>
+      <p id="winSub" class="modal-sub"></p>
+      <div id="winScore" class="win-score"></div>
+      <button id="rematchBtn" class="btn btn-primary btn-large" type="button">Play again ♡</button>
+      <button id="winExitBtn" class="link-btn" type="button">Back to lobby</button>
+    </div>
+  </div>
+
+  <script src="mqtt.min.js"></script>
+  <script src="engine.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
